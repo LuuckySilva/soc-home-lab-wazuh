@@ -16,6 +16,9 @@ Laboratório de Blue Team / SOC N1: SIEM Wazuh em Docker, endpoints Linux e Wind
 ## Status
 - [x] Fase 0: ambiente (WSL2 + Docker) e estrutura do repositório
 - [x] Fase 1: Wazuh + agente Linux
+- [x] Fase 2: API Node instrumentada — força bruta (T1110.001) e IDOR (OWASP A01): explorar → detectar → corrigir → validar
+- [x] Fase 3: Windows Server 2022 + AD (lab.local) + Sysmon + PowerShell 4104 + agente Wazuh
+- [ ] Fase 4: ransomware simulado (T1490 → T1486)
 
 ## Detecções implementadas
 | Regra | Descrição | MITRE | Nível | Relatório |

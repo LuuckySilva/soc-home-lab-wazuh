@@ -38,3 +38,24 @@
 **Causa raiz:** `<same_field>` só funciona com campos **dinâmicos**. O campo `user` do JSON é mapeado pelo Wazuh para o campo **estático** `dstuser`, então `<same_field>dstuser</same_field>` nunca casava.
 **Correção:** trocado por `<same_user />`, a opção própria para campos estáticos. Na regra de força bruta, `same_field src_ip` funciona porque `src_ip` (com sublinhado) é um campo dinâmico, diferente do campo estático `srcip`.
 **Lição:** antes de escrever uma regra de correlação, verificar na Phase 2 do `wazuh-logtest` se cada campo é estático ou dinâmico.
+
+## TS-003 — VM travada após restaurar "estado salvo" no meio de um reinício
+
+**Data:** 2026-11-26 · **Ativo:** WinSrv-DC01 (VirtualBox, com Hyper-V/WSL2 no host)
+**Sintoma:** a VM ficou em "Restarting" por mais de 17 minutos depois de restaurar um estado salvo. Em seguida, o processo `VirtualBoxVM.exe` travou (erro de acesso à memória) e apareceu a tela do iPXE.
+**Diagnóstico:** CPU da VM **fixa em 16–17%** no host. Com 2 vCPUs num host de 12 threads, 2/12 = 16,7%: as duas vCPUs estavam presas em 100% (laço travado), e não processando. Trabalho real faz o uso de CPU oscilar.
+**Causa raiz:** o estado foi salvo durante o reinício que vem depois da promoção do AD. Ao restaurar, o relógio e o estado da VM ficaram inconsistentes.
+**Correção:** reinício limpo da VM (`startvm` depois do estado *aborted*). O AD subiu íntegro (NTDS, DNS e Netlogon *Running*).
+**Lições:**
+- Nunca salvar o estado durante boot ou reinício. Para pausar, deixar a VM ligada.
+- Snapshots só com a VM desligada (**a frio**).
+- CPU fixa num valor "redondo" indica laço travado, e não carga real.
+
+## TS-004 — Controlador de domínio sem resolver nomes da internet
+
+**Data:** 2026-11-27 · **Ativo:** DC01
+**Sintoma:** `The remote name could not be resolved: 'packages.wazuh.com'` ao baixar o agente Wazuh.
+**Diagnóstico:** internet por IP funcionando (`Test-NetConnection 1.1.1.1 -Port 443` = True). A resolução falhava pelo DNS do próprio DC e funcionava direto no DNS público (`Resolve-DnsName -Server 1.1.1.1`).
+**Causa raiz:** depois da promoção a DC, o servidor passou a usar o próprio DNS (`127.0.0.1`), que não tinha **encaminhadores** para nomes externos.
+**Correção:** `Add-DnsServerForwarder -IPAddress 1.1.1.1, 8.8.8.8`, a configuração padrão de um DC em produção.
+**Lição:** separar as camadas no diagnóstico (rede por IP → DNS → aplicação) antes de corrigir.
