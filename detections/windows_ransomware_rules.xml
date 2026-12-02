@@ -1,0 +1,37 @@
+<!-- SOC Home Lab — Precursores de ransomware no Windows (MITRE T1490 Inhibit System Recovery). Faixa 100200–100209 -->
+<!-- Antes: o comando caía na regra 92032 (nível 3, MITRE T1087/T1059.003), fora da fila de alertas altos. -->
+<group name="windows,sysmon,ransomware,">
+
+  <rule id="100200" level="12">
+    <if_sid>61603, 92032</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^vssadmin\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(delete\s+shadows|resize\s+shadowstorage)</field>
+    <description>Precursor de ransomware: cópias de sombra apagadas/reduzidas via vssadmin por $(win.eventdata.user)</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+  <rule id="100201" level="12">
+    <if_sid>61603, 92032</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^wmic\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)shadowcopy\s+delete</field>
+    <description>Precursor de ransomware: cópias de sombra apagadas via WMIC por $(win.eventdata.user)</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+  <rule id="100202" level="12">
+    <if_sid>61603, 92032</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^wbadmin\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)delete\s+(catalog|systemstatebackup|backup)</field>
+    <description>Precursor de ransomware: catálogo/backup do Windows apagado via wbadmin por $(win.eventdata.user)</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+  <rule id="100203" level="10">
+    <if_sid>61603, 92032</if_sid>
+    <field name="win.eventdata.originalFileName" type="pcre2">(?i)^bcdedit\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)</field>
+    <description>Precursor de ransomware: recuperação de inicialização desativada via bcdedit por $(win.eventdata.user)</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+</group>
