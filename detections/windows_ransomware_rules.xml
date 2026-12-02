@@ -35,3 +35,30 @@
   </rule>
 
 </group>
+
+<!-- T1486 Data Encrypted for Impact — detecção via FIM (syscheck). Faixa 100210–100219 -->
+<!-- Antes: 553 (arquivo apagado, nível 7) e 554 (arquivo adicionado, nível 5) genéricos, sem MITRE. -->
+<group name="windows,syscheck,ransomware,">
+
+  <rule id="100210" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)\.(locked|encrypted|crypt|akira)$</field>
+    <description>Ransomware: arquivo com extensão de criptografia criado em $(file)</description>
+    <mitre><id>T1486</id></mitre>
+  </rule>
+
+  <rule id="100211" level="10">
+    <if_sid>554</if_sid>
+    <field name="file" type="pcre2">(?i)\\(leia-me|readme|decrypt|how_to|recover)[^\\]*\.(txt|html?)$</field>
+    <description>Ransomware: possível nota de resgate criada em $(file)</description>
+    <mitre><id>T1486</id></mitre>
+  </rule>
+
+  <rule id="100212" level="14" frequency="10" timeframe="60">
+    <if_matched_sid>100210</if_matched_sid>
+    <same_location />
+    <description>RANSOMWARE EM ANDAMENTO: 10+ arquivos criptografados em 60 s no mesmo host</description>
+    <mitre><id>T1486</id></mitre>
+  </rule>
+
+</group>
