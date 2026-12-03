@@ -31,6 +31,9 @@ Laboratório de Blue Team / SOC N1: SIEM Wazuh em Docker, endpoints Linux e Wind
 | 100120 | IDOR concedido / regressão da correção | OWASP A01 · CWE-639 | 12 | [002](reports/002-idor-api.md) |
 | 100121 | Enumeração de IDs (inexistentes ou negados) | OWASP A01 | 8 | [002](reports/002-idor-api.md) |
 | 100122 | Tentativa de IDOR bloqueada | OWASP A01 | 8 | [002](reports/002-idor-api.md) |
+| 100200–100203 | Precursores de ransomware: vssadmin, wmic, wbadmin, bcdedit | T1490 | 12 / 10 | [003](reports/003-ransomware-dc01.md) |
+| 100210 / 100211 | Arquivo com extensão de ransomware / nota de resgate (FIM) | T1486 | 10 | [003](reports/003-ransomware-dc01.md) |
+| 100212 | Ransomware em andamento: 10+ arquivos criptografados em 60 s | T1486 | 14 | [003](reports/003-ransomware-dc01.md) |
 
 ## Documentação
 - [Rotina de turno N1](docs/rotina-n1.md) · [Modelo de relatório](reports/TEMPLATE.md) · [Troubleshooting](docs/troubleshooting.md) · [Casos de uso](docs/use-cases/)

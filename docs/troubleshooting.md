@@ -59,3 +59,11 @@
 **Causa raiz:** depois da promoção a DC, o servidor passou a usar o próprio DNS (`127.0.0.1`), que não tinha **encaminhadores** para nomes externos.
 **Correção:** `Add-DnsServerForwarder -IPAddress 1.1.1.1, 8.8.8.8`, a configuração padrão de um DC em produção.
 **Lição:** separar as camadas no diagnóstico (rede por IP → DNS → aplicação) antes de corrigir.
+
+## TS-005 — Regra de FIM que nunca disparava (campo do alerta × campo decodificado)
+
+**Data:** 2026-12-02 · **Ativo:** DC01
+**Sintoma:** os eventos do FIM chegavam (553/554), mas as regras 100210–100212 nunca disparavam.
+**Causa raiz:** a regra usava `<field name="syscheck.path">`, que é o nome do campo **no alerta**. A regra é avaliada sobre o campo **decodificado** do FIM, que se chama `file` (o equivalente de `syscheck.path` no alerta).
+**Correção:** `<field name="file">` e `$(file)` nas descrições.
+**Lição:** o nome que aparece no dashboard nem sempre é o nome que a regra enxerga. Mesmo padrão do TS-002 — conferir a documentação do decoder antes de escrever a regra.
