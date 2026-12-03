@@ -11,7 +11,7 @@
 | Escalado para N2? | **Sim, imediatamente (P1)** |
 
 ## Resumo
-Um ataque em duas etapas, típico de ransomware: primeiro as **cópias de sombra foram apagadas** (impedindo a restauração), depois **30 documentos foram "criptografados"** (extensão `.locked`) e uma **nota de resgate** foi deixada. A detecção padrão do SIEM tratou as duas etapas como eventos genéricos de baixa severidade. Com regras próprias, as duas passaram a gerar alertas críticos em menos de 1 segundo.
+Um ataque em duas etapas, típico de ransomware: primeiro as **cópias de sombra foram apagadas** (impedindo a restauração), depois **30 documentos foram "criptografados"** (extensão `.locked`) e uma **nota de resgate** foi deixada. A detecção padrão do SIEM tratou as duas etapas como eventos genéricos de baixa severidade. Com regras próprias, as duas passaram a gerar alertas críticos em segundos: o nível 14 saiu 1,6 s após o 1º arquivo criptografado.
 
 ## Linha do tempo (BRT)
 | Data/hora | Evento | Detecção |
@@ -21,14 +21,15 @@ Um ataque em duas etapas, típico de ransomware: primeiro as **cópias de sombra
 | 01/12 21:04:45 | Repetição após a regra nova (vssadmin) | **100200**, nível 12, **T1490** |
 | 01/12 21:06:02 | Variação via `wmic shadowcopy delete` | **100201**, nível 12, **T1490** |
 | 02/12 07:24:36 | 1ª simulação de criptografia (30 arquivos + nota) | 61 alertas genéricos **553** (nível 7) / **554** (nível 5), sem contexto de ransomware — **FN operacional** |
-| 02/12 19:50:20.158 | 2ª simulação, com as regras de FIM corrigidas | **100210** ×30 (nível 10) — `c:\labdata\contratoN.txt.locked` |
-| 02/12 19:50:20.422 | — | **100212**, nível **14**: "RANSOMWARE EM ANDAMENTO: 10+ arquivos criptografados em 60 s" |
+| 02/12 19:50:17.476 | 2ª simulação, com as regras de FIM corrigidas (1º arquivo: `contrato1.txt.locked`) | **100210**, nível 10 — 27 alertas até 19:50:20.377 |
+| 02/12 19:50:19.117 | 10º arquivo criptografado (`contrato18`) | **100212**, nível **14** — 1º disparo, **1,6 s após o 1º arquivo**; repete em 19:50:19.796 (20º) e 19:50:20.422 (30º) |
 | 02/12 19:50:20.467 | Nota de resgate `c:\labdata\leia-me.txt` | **100211**, nível 10 |
 
 ## Evidências
 - Sysmon EID 1: `Image: C:\Windows\System32\vssadmin.exe`, `CommandLine: vssadmin.exe delete shadows /all /quiet`, `ParentImage: C:\Windows\System32\cmd.exe`, `User: LAB\Administrator`.
 - `vssadmin list shadows` antes: 1 cópia → depois: "No items found".
-- FIM (syscheck): 30 arquivos `.locked` criados + 30 originais apagados em menos de 1 s, mais a nota `leia-me.txt`.
+- FIM (syscheck): 30 arquivos `.locked` criados + 30 originais apagados em ~3 s (19:50:17.476 → 19:50:20.377), mais a nota `leia-me.txt`.
+- Contagem no dashboard: **31 alertas = 27 × 100210 + 3 × 100212 + 1 × 100211**. O evento que completa cada grupo de 10 sai como 100212, e não como 100210 (ex.: `contrato18`, `contrato27`): no Wazuh, cada evento gera um único alerta.
 
 ## Análise
 - **Padrão de ransomware:** a inibição de recuperação (T1490) **antecede** a criptografia (T1486). Detectar o T1490 é detectar o ataque **antes do dano**.
@@ -45,6 +46,6 @@ Um ataque em duas etapas, típico de ransomware: primeiro as **cópias de sombra
 
 ## Detecção e lições
 - **Regras:** `detections/windows_ransomware_rules.xml` — 100200–100203 (T1490) e 100210–100212 (T1486). Caso de uso: [UC-002](../docs/use-cases/UC-002-t1490-ransomware.md).
-- **Antes → depois:** 92032 nível 3 → **100200 nível 12** · 61 alertas de nível 5/7 → **100212 nível 14** em menos de 1 s.
+- **Antes → depois:** 92032 nível 3 → **100200 nível 12** · 61 alertas de nível 5/7 → **100212 nível 14** 1,6 s após o 1º arquivo.
 - **Lições:** o nível do alerta decide se o ataque é visto; nem todo campo do dashboard tem o mesmo nome dentro da regra (TS-005); lacuna de coleta é um achado a reportar, não um "nada aconteceu".
 - **Próximas melhorias:** coletar o canal do Defender; correlacionar T1490 seguido de T1486 no mesmo host como um único incidente.
