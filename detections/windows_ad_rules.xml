@@ -1,0 +1,16 @@
+<group name="windows,active_directory,persistence,">
+
+  <!-- 100300: conta criada (60109) e, em até 5 min, um grupo privilegiado alterado pelo MESMO autor.
+       Grupos: 60154 Administrators · 60159 Domain Admins · 60167 Enterprise Admins · 60176 Backup Operators -->
+  <rule id="100300" level="14" timeframe="300">
+    <if_sid>60154, 60159, 60167, 60176</if_sid>
+    <if_matched_sid>60109</if_matched_sid>
+    <same_field>win.eventdata.subjectUserName</same_field>
+    <description>AD: conta criada e grupo privilegiado ($(win.eventdata.targetUserName)) alterado por $(win.eventdata.subjectUserName) em até 5 min — possível persistência</description>
+    <mitre>
+      <id>T1136.002</id>
+      <id>T1098.007</id>
+    </mitre>
+  </rule>
+
+</group>
