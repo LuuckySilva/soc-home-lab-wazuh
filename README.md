@@ -34,6 +34,7 @@ Laboratório de Blue Team / SOC N1: SIEM Wazuh em Docker, endpoints Linux e Wind
 | 100200–100203 | Precursores de ransomware: vssadmin, wmic, wbadmin, bcdedit | T1490 | 12 / 10 | [003](reports/003-ransomware-dc01.md) |
 | 100210 / 100211 | Arquivo com extensão de ransomware / nota de resgate (FIM) | T1486 | 10 | [003](reports/003-ransomware-dc01.md) |
 | 100212 | Ransomware em andamento: 10+ arquivos criptografados em 60 s | T1486 | 14 | [003](reports/003-ransomware-dc01.md) |
+| 100300 | Conta criada + grupo privilegiado alterado pelo mesmo autor em 5 min | T1136.002 / T1098.007 | 14 | [004](reports/004-persistencia-ad.md) |
 
 ## Documentação
 - [Rotina de turno N1](docs/rotina-n1.md) · [Modelo de relatório](reports/TEMPLATE.md) · [Troubleshooting](docs/troubleshooting.md) · [Casos de uso](docs/use-cases/)
